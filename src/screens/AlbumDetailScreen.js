@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import { mockAlbums } from '../services/mockData';
 import Colors from '../constants/Colors';
 import TrackPlayer, { Capability } from 'react-native-track-player';
 
@@ -36,22 +35,35 @@ const AlbumDetailScreen = ({ route, favoriteTracks, toggleFavoriteTrack }) => {
   const [album, setAlbum] = useState(route.params.album || null);
   const [loading, setLoading] = useState(false);
   const [playbackId, setPlaybackId] = useState('-1');
+  const [firstClicked, setFirstClicked] = useState(false);
 
   useEffect(() => {
-    TrackPlayer.setupPlayer().then(async () => {
-      await TrackPlayer.reset();
+    // let isMounted = true;
 
-      if (album) {
-        // console.log('Selected Album Tracks:', album.tracks);
-        // console.log('Selected Album:', album);
+    const setupPlayer = async () => {
+      try {
+        // await TrackPlayer.setupPlayer();
+        await TrackPlayer.reset();
 
-        await TrackPlayer.add(album.tracks);
-        await TrackPlayer.updateOptions(TRACK_PLAYER_CONTROLS_OPTS);
-      } else {
-        // console.warn(`Album is not loaded yet.`);
+        if (album /*&& isMounted*/) {
+          await TrackPlayer.add(album.tracks);
+          await TrackPlayer.updateOptions(TRACK_PLAYER_CONTROLS_OPTS);
+        }
+      } catch (error) {
+        console.warn('TrackPlayer setup error:', error.message);
       }
-    });
-  });
+    };
+
+    setupPlayer();
+
+    // Cleanup: destroy player on unmount
+    // return () => {
+    //   isMounted = false;
+    //   TrackPlayer.destroy()
+    //     .then(() => console.log('TrackPlayer destroyed'))
+    //     .catch(err => console.warn('TrackPlayer destroy error:', err));
+    // };
+  }, [album]);
 
   const handlePlayPause = async index => {
     if (playbackId === index) {

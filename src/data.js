@@ -10,7 +10,7 @@ const songs = [
   {
     title: 'bad liar',
     artist: 'Imagine Dragons',
-    artwork: require('../assets/album-arts/bad-liar.jpg'),
+    artwork: require('../assets/album-arts/death-bed.jpg'),
     url: 'https://sample-music.netlify.app/Bad%20Liar.mp3',
     duration: 2 * 60,
     id: '2',
@@ -18,7 +18,7 @@ const songs = [
   {
     title: 'faded',
     artist: 'Alan Walker',
-    artwork: require('../assets/album-arts/faded.jpg'),
+    artwork: require('../assets/album-arts/death-bed.jpg'),
     url: 'https://sample-music.netlify.app/Faded.mp3',
     duration: 2 * 60,
     id: '3',
@@ -26,7 +26,7 @@ const songs = [
   {
     title: 'hate me',
     artist: 'Ellie Goulding',
-    artwork: require('../assets/album-arts/hate-me.jpg'),
+    artwork: require('../assets/album-arts/death-bed.jpg'),
     url: 'https://sample-music.netlify.app/Hate%20Me.mp3',
     duration: 2 * 60,
     id: '4',
@@ -34,7 +34,7 @@ const songs = [
   {
     title: 'Solo',
     artist: 'Clean Bandit',
-    artwork: require('../assets/album-arts/solo.jpg'),
+    artwork: require('../assets/album-arts/death-bed.jpg'),
     url: 'https://sample-music.netlify.app/Solo.mp3',
     duration: 2 * 60,
     id: '5',
@@ -42,7 +42,7 @@ const songs = [
   {
     title: 'without me',
     artist: 'Halsey',
-    artwork: require('../assets/album-arts/without-me.jpg'),
+    artwork: require('../assets/album-arts/death-bed.jpg'),
     url: 'https://sample-music.netlify.app/Without%20Me.mp3',
     duration: 2 * 60,
     id: '6',

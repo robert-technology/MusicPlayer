@@ -41,4 +41,14 @@ allprojects {
         maven { url 'https://www.jitpack.io' }
         // maven { url "https://maven.aliyun.com/repository/jcenter" } 
     }
+
+    configurations.all {
+        resolutionStrategy {
+            force "androidx.core:core:1.8.0"
+            force "androidx.core:core-ktx:1.8.0"
+            force "androidx.activity:activity:1.4.0"
+            force "androidx.browser:browser:1.4.0"
+            force "androidx.annotation:annotation-experimental:1.2.0"
+        }
+    }
 }

@@ -6,74 +6,123 @@ import {
   StyleSheet,
   SafeAreaView,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import AlbumList from '../components/AlbumList';
-import { mockAlbums } from '../services/mockData';
 import Colors from '../constants/Colors';
-// import { initializeApp } from 'firebase/app';
-// import { getFirestore, collection, getDocs } from 'firebase/firestore';
 import firestore from '@react-native-firebase/firestore';
+import TrackPlayer from 'react-native-track-player';
+import * as AuthService from '../services/AuthService';
 
-const HomeScreen = ({ navigation }) => {
+const HomeScreen = ({ navigation, favoriteTracks, toggleFavoriteTrack }) => {
   const [albums, setAlbums] = useState([]);
   const handleAlbumPress = album => {
     navigation.navigate('AlbumDetail', { album: album });
   };
 
-  const [musicList, setMusicList] = useState([]);
-
   const handleAdminPress = () => {
     navigation.navigate('Admin');
   };
 
-  const fetchStreamingUrl = async document => {
-    const linkRef = document.link; // Firestore DocumentReference
-    const linkSnapshot = await linkRef.get(); // fetch the doc
+  const handleFabPress = () => {
+    navigation.navigate('Favourite', { albums: albums });
+  };
 
-    if (linkSnapshot.exists) {
-      const data = linkSnapshot.data();
-      return data?.url; // assuming 'url' is a string with the .mp3 link
-    }
-
-    return null;
+  const handleLogout = async () => {
+    Alert.alert(
+      'Logout',
+      'Are you sure you want to logout?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Logout',
+          onPress: async () => {
+            try {
+              await TrackPlayer.reset();
+              const result = await AuthService.signOut();
+              if (result.success) {
+                navigation.reset({
+                  index: 0,
+                  routes: [{ name: 'Login' }],
+                });
+              } else {
+                Alert.alert('Error', result.error);
+              }
+            } catch (error) {
+              console.error('Logout error:', error);
+              Alert.alert('Error', 'Failed to logout. Please try again.');
+            }
+          },
+        },
+      ],
+      { cancelable: true },
+    );
   };
 
   useEffect(() => {
+    const setupPlayer = async () => {
+      await TrackPlayer.setupPlayer();
+    };
+    setupPlayer();
+  });
+  useEffect(() => {
     async function fetchCollection() {
       const snapshot = await firestore().collection('Test').get();
-      let album = {
-        id: '1',
-        title: 'Urban Rhythms',
-        coverArt: 'https://example.com/album2.jpg',
-        artist: 'Various Artists',
-        year: 2023,
-        tracks: snapshot.docs.map(doc => {
-          return {
-            id: doc.id,
-            title: doc.id,
-            artist: 'Powfu',
-            artwork: '',
-            url: 'https://sample-music.netlify.app/death%20bed.mp3' /*doc.data().link.get().data()?.url*/,
-            duration: 2 * 60 + 53,
+
+      const albumsMap = {};
+      console.log('------', snapshot.docs, '--------------');
+      snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        const albumKey = data.album;
+
+        if (!albumsMap[albumKey]) {
+          // Initialize a new album if it doesn't exist
+          albumsMap[albumKey] = {
+            id: albumKey,
+            title: albumKey, // You can change this to something else from data if needed
+            coverArt: data.coverArt || 'https://example.com/default-cover.jpg',
+            artist: data.albumArtist || 'Various Artists',
+            year: data.year || 2023,
+            tracks: [],
           };
-        }),
-      };
+        }
 
-      console.log('------------Snapshot-------', snapshot.docs);
+        if (data.isFavorite == true) toggleFavoriteTrack(doc.id);
+        albumsMap[albumKey].tracks.push({
+          id: doc.id,
+          title: data.name,
+          artist: data.artist,
+          artwork: require('../../assets/album-arts/death-bed.jpg'), // You can make this dynamic if needed
+          url: data.link,
+          duration: data.duration,
+        });
+      });
 
-      setAlbums([album]);
+      // Convert albumsMap to an array
+      const albumsArray = Object.values(albumsMap);
+      // console.log('---------------', albumsArray, '-----------------');
+      setAlbums(albumsArray);
     }
+
     fetchCollection().catch(error => {
       console.error('Error fetching collection:', error);
     });
-  });
+  }, []);
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Music Library</Text>
         <TouchableOpacity style={styles.adminButton} onPress={handleAdminPress}>
           <Text style={styles.adminButtonText}>Admin</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.adminButton} onPress={handleFabPress}>
+          <Text style={styles.adminButtonText}>Favourite</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.adminButton} onPress={handleLogout}>
+          <Text style={styles.adminButtonText}>Logout</Text>
         </TouchableOpacity>
       </View>
 
@@ -93,9 +142,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: Colors.primary,
   },
   title: {
     fontSize: 22,
@@ -103,15 +150,17 @@ const styles = StyleSheet.create({
     color: Colors.textLight,
   },
   adminButton: {
-    backgroundColor: Colors.secondary,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
+    flex: 1,
+    alignItems: 'center',
   },
   adminButtonText: {
     color: Colors.primary,
+    backgroundColor: Colors.secondary,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 24,
     fontWeight: 'bold',
-    fontSize: 14,
+    fontSize: 16,
   },
   sectionTitle: {
     fontSize: 18,
